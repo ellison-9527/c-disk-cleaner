@@ -1,0 +1,308 @@
+<Window x:Class="CDriveCleanupManager.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="C盘清理专家"
+        Width="1380"
+        Height="860"
+        MinWidth="1100"
+        MinHeight="720"
+        WindowStyle="None"
+        ResizeMode="CanResizeWithGrip"
+        Background="#F7F7F8">
+    <Window.Resources>
+        <SolidColorBrush x:Key="InkBrush" Color="#1F2933" />
+        <SolidColorBrush x:Key="MutedBrush" Color="#8B98A5" />
+        <SolidColorBrush x:Key="LineBrush" Color="#E7ECEF" />
+        <SolidColorBrush x:Key="PanelBrush" Color="#FFFFFF" />
+        <SolidColorBrush x:Key="SoftGreenBrush" Color="#E7FAF2" />
+        <SolidColorBrush x:Key="GreenBrush" Color="#39D99D" />
+        <SolidColorBrush x:Key="GreenDarkBrush" Color="#17B989" />
+        <SolidColorBrush x:Key="RedBrush" Color="#EF5062" />
+
+        <Style TargetType="TextBlock">
+            <Setter Property="FontFamily" Value="Microsoft YaHei UI, Helvetica Neue, Arial" />
+            <Setter Property="Foreground" Value="{StaticResource InkBrush}" />
+        </Style>
+        <Style TargetType="Button">
+            <Setter Property="FontFamily" Value="Microsoft YaHei UI, Helvetica Neue, Arial" />
+            <Setter Property="MinHeight" Value="34" />
+            <Setter Property="Padding" Value="14,6" />
+            <Setter Property="BorderThickness" Value="1" />
+            <Setter Property="BorderBrush" Value="{StaticResource LineBrush}" />
+            <Setter Property="Background" Value="#FFFFFF" />
+            <Setter Property="Foreground" Value="{StaticResource InkBrush}" />
+            <Setter Property="Cursor" Value="Hand" />
+        </Style>
+        <Style x:Key="NavItemStyle" TargetType="ListBoxItem">
+            <Setter Property="Padding" Value="0" />
+            <Setter Property="Margin" Value="0,3" />
+            <Setter Property="BorderThickness" Value="0" />
+            <Setter Property="HorizontalContentAlignment" Value="Stretch" />
+            <Setter Property="Background" Value="Transparent" />
+            <Style.Triggers>
+                <Trigger Property="IsSelected" Value="True">
+                    <Setter Property="Background" Value="{StaticResource SoftGreenBrush}" />
+                </Trigger>
+            </Style.Triggers>
+        </Style>
+    </Window.Resources>
+
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="0.22*" MinWidth="220" MaxWidth="300" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+
+        <Border Background="#FBFDFD" BorderBrush="{StaticResource LineBrush}" BorderThickness="0,0,1,0">
+            <DockPanel Margin="22,28,18,20">
+                <StackPanel DockPanel.Dock="Top" Margin="0,0,0,28">
+                    <Border Width="58" Height="58" HorizontalAlignment="Left" Background="{StaticResource GreenBrush}" CornerRadius="14">
+                        <TextBlock Text="清" FontSize="30" FontWeight="Bold" Foreground="#FFFFFF" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                    </Border>
+                    <TextBlock Text="C盘清理专家" FontSize="19" FontWeight="SemiBold" Margin="0,14,0,4" />
+                    <TextBlock Text="版本：V3.0.0" Foreground="{StaticResource MutedBrush}" />
+                </StackPanel>
+
+                <ListBox x:Name="ModulesList"
+                         ItemsSource="{Binding Modules}"
+                         SelectedItem="{Binding SelectedModule, Mode=TwoWay}"
+                         SelectionChanged="ModulesList_SelectionChanged"
+                         ItemContainerStyle="{StaticResource NavItemStyle}"
+                         BorderThickness="0"
+                         Background="Transparent"
+                         ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                    <ListBox.ItemTemplate>
+                        <DataTemplate>
+                            <Grid MinHeight="48" Margin="0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="34" />
+                                    <ColumnDefinition Width="*" />
+                                    <ColumnDefinition Width="Auto" />
+                                </Grid.ColumnDefinitions>
+                                <Border Width="22" Height="22" BorderBrush="#A8C9C2" BorderThickness="1.5" CornerRadius="4" HorizontalAlignment="Center" VerticalAlignment="Center" />
+                                <TextBlock Grid.Column="1" Text="{Binding Name}" FontSize="17" VerticalAlignment="Center" TextTrimming="CharacterEllipsis" />
+                                <Border Grid.Column="2" Background="{StaticResource RedBrush}" CornerRadius="4" Padding="7,2" Margin="8,0,4,0" VerticalAlignment="Center">
+                                    <TextBlock Text="{Binding BadgeText}" Foreground="#FFFFFF" FontSize="13" FontWeight="Bold" />
+                                </Border>
+                            </Grid>
+                        </DataTemplate>
+                    </ListBox.ItemTemplate>
+                </ListBox>
+            </DockPanel>
+        </Border>
+
+        <Grid Grid.Column="1" Background="#FFFFFF">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto" />
+                <RowDefinition Height="*" />
+                <RowDefinition Height="Auto" />
+            </Grid.RowDefinitions>
+
+            <Grid x:Name="TitleBar" MinHeight="58" Margin="28,18,24,0" MouseLeftButtonDown="TitleBar_MouseLeftButtonDown">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="Auto" />
+                </Grid.ColumnDefinitions>
+                <TextBlock Text="{Binding SelectedModule.Name}" FontSize="20" FontWeight="SemiBold" VerticalAlignment="Center" />
+                <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                    <Button Content="菜单" Click="MenuButton_Click" Margin="0,0,8,0" />
+                    <Button Content="最小化" Click="MinimizeButton_Click" Margin="0,0,8,0" />
+                    <Button Content="关闭" Click="CloseButton_Click" />
+                </StackPanel>
+            </Grid>
+
+            <Grid Grid.Row="1" Margin="58,42,40,24">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="Auto" />
+                    <RowDefinition Height="*" />
+                </Grid.RowDefinitions>
+
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <StackPanel>
+                        <TextBlock FontSize="30" FontWeight="SemiBold">
+                            <Run Text="发现可释放文件共 " />
+                            <Run x:Name="TotalReleaseRun" Text="0 B" Foreground="{StaticResource RedBrush}" FontWeight="Bold" />
+                        </TextBlock>
+                        <TextBlock x:Name="DriveInfoText" Text="C盘容量读取中" FontSize="17" Foreground="{StaticResource MutedBrush}" Margin="0,8,0,0" />
+                    </StackPanel>
+                    <StackPanel Grid.Column="1" Orientation="Horizontal">
+                        <Button x:Name="QuickScanButton" Content="快速扫描" Click="RefreshButton_Click" MinWidth="108" Margin="0,0,8,0" />
+                        <Button x:Name="CancelQuickScanButton" Content="取消" Click="CancelQuickScanButton_Click" MinWidth="72" IsEnabled="False" />
+                    </StackPanel>
+                </Grid>
+
+                <Grid Grid.Row="1" Margin="0,22,0,18">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                        <RowDefinition Height="Auto" />
+                    </Grid.RowDefinitions>
+                    <ProgressBar Height="14" Minimum="0" Maximum="100" Value="{Binding HomeDashboard.DriveUsage.UsedPercent}" Foreground="{StaticResource GreenBrush}" Background="#EDF2F4" />
+                    <Grid Grid.Row="1" Margin="0,10,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <TextBlock Text="{Binding HomeDashboard.DriveUsage.TotalText, StringFormat=总容量：{0}}" Foreground="{StaticResource MutedBrush}" />
+                        <TextBlock Grid.Column="1" Text="{Binding HomeDashboard.DriveUsage.UsedText, StringFormat=已用：{0}}" Foreground="{StaticResource MutedBrush}" />
+                        <TextBlock Grid.Column="2" Text="{Binding HomeDashboard.DriveUsage.FreeText, StringFormat=可用：{0}}" Foreground="{StaticResource MutedBrush}" />
+                        <TextBlock Grid.Column="3" Text="{Binding HomeDashboard.DriveUsage.UsedPercentText, StringFormat=使用率：{0}}" Foreground="{StaticResource MutedBrush}" />
+                    </Grid>
+                    <Grid Grid.Row="2" Margin="0,16,0,0">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="*" />
+                            <ColumnDefinition Width="*" />
+                        </Grid.ColumnDefinitions>
+                        <Border BorderBrush="{StaticResource LineBrush}" BorderThickness="1" CornerRadius="6" Padding="12" Margin="0,0,10,0">
+                            <StackPanel>
+                                <TextBlock Text="上次扫描" Foreground="{StaticResource MutedBrush}" />
+                                <TextBlock Text="{Binding HomeDashboard.LastScanText}" FontSize="16" FontWeight="SemiBold" />
+                                <TextBlock Text="{Binding HomeDashboard.LastModuleText, StringFormat=模块：{0}}" Foreground="{StaticResource MutedBrush}" />
+                            </StackPanel>
+                        </Border>
+                        <Border Grid.Column="1" BorderBrush="{StaticResource LineBrush}" BorderThickness="1" CornerRadius="6" Padding="12" Margin="0,0,10,0">
+                            <StackPanel>
+                                <TextBlock Text="上次释放" Foreground="{StaticResource MutedBrush}" />
+                                <TextBlock Text="{Binding HomeDashboard.LastReleasedText}" FontSize="16" FontWeight="SemiBold" Foreground="{StaticResource RedBrush}" />
+                            </StackPanel>
+                        </Border>
+                        <Border Grid.Column="2" BorderBrush="{StaticResource LineBrush}" BorderThickness="1" CornerRadius="6" Padding="12">
+                            <StackPanel>
+                                <TextBlock Text="快速扫描状态" Foreground="{StaticResource MutedBrush}" />
+                                <TextBlock Text="{Binding HomeDashboard.QuickScanStatus}" FontSize="16" FontWeight="SemiBold" />
+                            </StackPanel>
+                        </Border>
+                    </Grid>
+                </Grid>
+
+                <StackPanel Grid.Row="2" Orientation="Horizontal" Margin="0,8,0,16">
+                    <ComboBox x:Name="ScopeFilterBox" Width="150" Height="36" Margin="0,0,12,0" SelectedIndex="0">
+                        <ComboBoxItem Content="所有项目" />
+                        <ComboBoxItem Content="低风险" />
+                        <ComboBoxItem Content="需引导" />
+                    </ComboBox>
+                    <ComboBox x:Name="TimeFilterBox" Width="150" Height="36" SelectedIndex="0">
+                        <ComboBoxItem Content="不限时间" />
+                        <ComboBoxItem Content="30天未用" />
+                        <ComboBoxItem Content="90天未用" />
+                    </ComboBox>
+                </StackPanel>
+
+                <ScrollViewer Grid.Row="3" HorizontalScrollBarVisibility="Disabled" VerticalScrollBarVisibility="Disabled">
+                    <StackPanel>
+                        <ItemsControl ItemsSource="{Binding HomeDashboard.ModuleSummaries}" Margin="0,0,0,14">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <WrapPanel />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border BorderBrush="{StaticResource LineBrush}" BorderThickness="1" CornerRadius="8" Padding="12" Margin="0,0,12,12" MinWidth="180">
+                                        <StackPanel>
+                                            <TextBlock Text="{Binding Name}" FontSize="16" FontWeight="SemiBold" />
+                                            <TextBlock Text="{Binding EstimatedText}" Foreground="{StaticResource RedBrush}" FontSize="18" FontWeight="Bold" Margin="0,6,0,2" />
+                                            <TextBlock Text="{Binding Status}" Foreground="{StaticResource MutedBrush}" TextTrimming="CharacterEllipsis" />
+                                        </StackPanel>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                        <ItemsControl ItemsSource="{Binding CurrentCategories}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <WrapPanel />
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate>
+                                    <Border BorderBrush="{StaticResource GreenDarkBrush}" BorderThickness="2" CornerRadius="6" Background="{StaticResource SoftGreenBrush}" Margin="0,0,14,14" MinWidth="180">
+                                        <CheckBox Content="{Binding Name}"
+                                                  IsChecked="{Binding IsSelected, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                                  Click="CategoryCheckBox_Click"
+                                                  Padding="14,10"
+                                                  Foreground="{StaticResource InkBrush}"
+                                                  FontSize="16" />
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </ScrollViewer>
+
+                <Border Grid.Row="4" BorderBrush="{StaticResource LineBrush}" BorderThickness="0,1,0,0" Padding="0,14,0,0">
+                    <ListView x:Name="EntriesList"
+                              ItemsSource="{Binding CurrentEntries}"
+                              BorderThickness="0"
+                              Background="#FFFFFF"
+                              ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                        <ListView.ItemTemplate>
+                            <DataTemplate>
+                                <Grid MinHeight="54" Margin="0,2">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="44" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="Auto" />
+                                        <ColumnDefinition Width="44" />
+                                    </Grid.ColumnDefinitions>
+                                    <CheckBox IsChecked="{Binding IsSelected, Mode=TwoWay, UpdateSourceTrigger=PropertyChanged}"
+                                              Click="EntryCheckBox_Click"
+                                              HorizontalAlignment="Center"
+                                              VerticalAlignment="Center" />
+                                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                        <TextBlock Text="{Binding Title}" FontSize="17" TextTrimming="CharacterEllipsis" />
+                                        <TextBlock Text="{Binding Detail}" Foreground="{StaticResource MutedBrush}" FontSize="13" TextTrimming="CharacterEllipsis" />
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="2" Orientation="Horizontal" VerticalAlignment="Center" Margin="20,0,8,0">
+                                        <TextBlock Text="预计可释放 " Foreground="{StaticResource MutedBrush}" FontSize="16" />
+                                        <TextBlock Text="{Binding SizeText}" Foreground="{StaticResource RedBrush}" FontSize="16" FontWeight="SemiBold" />
+                                    </StackPanel>
+                                    <TextBlock Grid.Column="3" Text="展开" Foreground="{StaticResource MutedBrush}" VerticalAlignment="Center" />
+                                </Grid>
+                            </DataTemplate>
+                        </ListView.ItemTemplate>
+                    </ListView>
+                </Border>
+            </Grid>
+
+            <Border Grid.Row="2" Background="#FFFFFF" BorderBrush="{StaticResource LineBrush}" BorderThickness="0,1,0,0" Padding="58,18,40,18">
+                <Grid>
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="*" />
+                        <ColumnDefinition Width="Auto" />
+                        <ColumnDefinition Width="Auto" />
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Text="{Binding SelectedSummary}" FontSize="18" VerticalAlignment="Center" />
+                    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Margin="0,0,22,0">
+                        <TextBlock Text="清理策略" VerticalAlignment="Center" Margin="0,0,8,0" Foreground="{StaticResource MutedBrush}" />
+                        <ComboBox x:Name="StrategyBox" Width="170" SelectedIndex="0" SelectionChanged="StrategyBox_SelectionChanged">
+                            <ComboBoxItem Content="移入回收站" Tag="MoveToRecycleBin" />
+                            <ComboBoxItem Content="直接删除低风险缓存" Tag="DeleteLowRiskCache" />
+                            <ComboBoxItem Content="仅生成报告" Tag="ReportOnly" />
+                        </ComboBox>
+                    </StackPanel>
+                    <Button Grid.Column="2"
+                            Content="立即清理"
+                            Click="CleanNowButton_Click"
+                            MinWidth="170"
+                            MinHeight="48"
+                            Background="{StaticResource GreenBrush}"
+                            Foreground="#FFFFFF"
+                            FontSize="20"
+                            FontWeight="Bold"
+                            BorderBrush="{StaticResource GreenDarkBrush}" />
+                </Grid>
+            </Border>
+        </Grid>
+    </Grid>
+</Window>
